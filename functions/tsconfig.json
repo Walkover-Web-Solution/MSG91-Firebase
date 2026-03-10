@@ -1,11 +1,14 @@
 {
-    "compilerOptions": {
-      "outDir": "lib",
-      "target": "ES2020",
-      "module": "commonjs",
-      "noImplicitReturns": true,
-      "sourceMap": false
-    },
-    "compileOnSave": true,
-    "include": ["src"]
-  }
+  "compilerOptions": {
+    "outDir": "lib",
+    "target": "ES2020",
+    "module": "commonjs",
+    "noImplicitReturns": true,
+    "sourceMap": false,
+    "skipLibCheck": true
+  },
+  "compileOnSave": true,
+  "include": [
+    "src"
+  ]
+}
