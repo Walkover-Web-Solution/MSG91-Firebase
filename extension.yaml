@@ -36,30 +36,93 @@ params:
       guide](https://firebase.google.com/docs/functions/locations).
     type: select
     options:
+      # Multi-region locations
+      - label: Multi-region (Europe - Belgium and Netherlands)
+        value: eur3
+      - label: Multi-region (United States)
+        value: nam5
+      - label: Multi-region (Iowa, North Virginia, and Oklahoma)
+        value: nam7
+
+      # North America
       - label: Iowa (us-central1)
         value: us-central1
-      - label: South Carolina (us-east1)
-        value: us-east1
-      - label: Northern Virginia (us-east4)
-        value: us-east4
-      - label: Warsaw (europe-central2)
-        value: europe-central2
+      - label: Oregon (us-west1)
+        value: us-west1
       - label: Los Angeles (us-west2)
         value: us-west2
       - label: Salt Lake City (us-west3)
         value: us-west3
       - label: Las Vegas (us-west4)
         value: us-west4
-      - label: Warsaw (europe-central2)
-        value: europe-central2
+      - label: South Carolina (us-east1)
+        value: us-east1
+      - label: Northern Virginia (us-east4)
+        value: us-east4
+      - label: Columbus (us-east5)
+        value: us-east5
+      - label: Dallas (us-south1)
+        value: us-south1
+      - label: Montreal (northamerica-northeast1)
+        value: northamerica-northeast1
+      - label: Toronto (northamerica-northeast2)
+        value: northamerica-northeast2
+      - label: Queretaro (northamerica-south1)
+        value: northamerica-south1
+
+      # South America
+      - label: Sao Paulo (southamerica-east1)
+        value: southamerica-east1
+      - label: Santiago (southamerica-west1)
+        value: southamerica-west1
+
+      # Europe
       - label: Belgium (europe-west1)
         value: europe-west1
       - label: London (europe-west2)
         value: europe-west2
       - label: Frankfurt (europe-west3)
         value: europe-west3
+      - label: Netherlands (europe-west4)
+        value: europe-west4
       - label: Zurich (europe-west6)
         value: europe-west6
+      - label: Milan (europe-west8)
+        value: europe-west8
+      - label: Paris (europe-west9)
+        value: europe-west9
+      - label: Berlin (europe-west10)
+        value: europe-west10
+      - label: Turin (europe-west12)
+        value: europe-west12
+      - label: Madrid (europe-southwest1)
+        value: europe-southwest1
+      - label: Finland (europe-north1)
+        value: europe-north1
+      - label: Stockholm (europe-north2)
+        value: europe-north2
+      - label: Warsaw (europe-central2)
+        value: europe-central2
+
+      # Middle East
+      - label: Doha (me-central1)
+        value: me-central1
+      - label: Dammam (me-central2)
+        value: me-central2
+      - label: Tel Aviv (me-west1)
+        value: me-west1
+
+      # Asia
+      - label: Mumbai (asia-south1)
+        value: asia-south1
+      - label: Delhi (asia-south2)
+        value: asia-south2
+      - label: Singapore (asia-southeast1)
+        value: asia-southeast1
+      - label: Jakarta (asia-southeast2)
+        value: asia-southeast2
+      - label: Taiwan (asia-east1)
+        value: asia-east1
       - label: Hong Kong (asia-east2)
         value: asia-east2
       - label: Tokyo (asia-northeast1)
@@ -68,19 +131,26 @@ params:
         value: asia-northeast2
       - label: Seoul (asia-northeast3)
         value: asia-northeast3
-      - label: Mumbai (asia-south1)
-        value: asia-south1
-      - label: Jakarta (asia-southeast2)
-        value: asia-southeast2
-      - label: Montreal (northamerica-northeast1)
-        value: northamerica-northeast1
-      - label: Sao Paulo (southamerica-east1)
-        value: southamerica-east1
+
+      # Australia
       - label: Sydney (australia-southeast1)
         value: australia-southeast1
+      - label: Melbourne (australia-southeast2)
+        value: australia-southeast2
+
+      # Africa
+      - label: Johannesburg (africa-south1)
+        value: africa-south1
     default: us-central1
     required: true
-    immutable: true
+    immutable: false
+  - param: DATABASE
+    label: Cloud Firestore database
+    description: >-
+      The database to use for this extension.
+    type: string
+    default: (default)
+    required: true
   - param: AUTH_KEY
     label: MSG91 Auth AUTH_KEY
     description: >-
@@ -98,18 +168,23 @@ params:
     validationRegex: "^[^/]+(/[^/]+/[^/]+)*$"
     validationErrorMessage: Must be a valid Cloud Firestore collection.
 
-# Add to extension.yaml:
-
 resources:
   - name: processMsg
-    type: firebaseextensions.v1beta.function
+    type: firebaseextensions.v1beta.v2function
+    description: >-
+      Sends an SMS via MSG91 when a message document is written.
     properties:
       location: ${LOCATION}
-      runtime: nodejs20
+      sourceDirectory: functions
+      buildConfig:
+        runtime: nodejs22
+      serviceConfig: {}
       eventTrigger:
-        eventType: providers/cloud.firestore/eventTypes/document.write
-        resource: projects/${PROJECT_ID}/databases/(default)/documents/${COLLECTION}/{id}
-
-        #eventType: providers/google.firebase.database/eventTypes/ref.write
-        # DATABASE_INSTANCE (project's default instance) is an auto-populated parameter value.
-        #resource: projects/_/instances/${DATABASE_INSTANCE}/refs/messages/{messageId}/content
+        eventType: google.cloud.firestore.document.v1.written
+        triggerRegion: ${LOCATION}
+        eventFilters:
+          - attribute: database
+            value: ${DATABASE}
+          - attribute: document
+            value: ${COLLECTION}/{messageId}
+            operator: match-path-pattern

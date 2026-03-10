@@ -5,6 +5,12 @@
     "module": "commonjs",
     "noImplicitReturns": true,
     "sourceMap": false,
+    "lib": [
+      "ES2020"
+    ],
+    "types": [
+      "node"
+    ],
     "skipLibCheck": true
   },
   "compileOnSave": true,

@@ -11,6 +11,9 @@
         "local:emulator": "cd ../../_emulator && firebase emulators:start -P demo-test",
         "generate-readme": "firebase ext:info .. --markdown > ../README.md"
     },
+    "engines": {
+        "node": "22"
+    },
     "keywords": [],
     "author": "",
     "license": "Apache-2.0",
