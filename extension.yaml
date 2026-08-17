@@ -1,5 +1,5 @@
 name: msg91-sms
-version: 0.0.4
+version: 0.0.5
 specVersion: v1beta
 
 displayName: Send Messages with MSG91
@@ -105,7 +105,7 @@ resources:
     type: firebaseextensions.v1beta.function
     properties:
       location: ${LOCATION}
-      runtime: nodejs20
+      runtime: nodejs22
       eventTrigger:
         eventType: providers/cloud.firestore/eventTypes/document.write
         resource: projects/${PROJECT_ID}/databases/(default)/documents/${COLLECTION}/{id}
